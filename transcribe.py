@@ -9,13 +9,6 @@ import inspect
 # Configurar entorno ANTES de importar torch, whisperx o pyannote
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
-
-# Esto es para que no hayan consumo de peticiones aunque es imposible que ocurra 
-# Son 1000 peticiones API 5000 peticiones de descarga cada 5 minutos.
-# Por lo que lo comento
-# os.environ["HF_HUB_OFFLINE"] = "1"
-
-
 import torch
 import pandas as pd
 import whisperx
