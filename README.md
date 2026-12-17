@@ -1,1 +1,1 @@
-# Python-Whisperx-Transcription
+# Python-Whisperx-Transcription-Script
