@@ -200,6 +200,147 @@ Upon any validation failure or runtime exception, the `except Exception as e:` b
 ```
 
 
+
+# Virtual Environment Setup Guide (`.venv`)
+
+This guide provides step-by-step instructions to recreate the `.venv` virtual environment, install the exact required dependencies (`PyTorch` with CUDA, `WhisperX`, `Pyannote.audio`), and configure credentials to run the transcription and diarization pipeline.
+
+---
+
+## 1. System Prerequisites
+
+Before creating the virtual environment, ensure the following OS-level tools are installed:
+
+1. **Python 3.10 or 3.11** (recommended for maximum compatibility with PyTorch, WhisperX, and Pyannote).
+2. **FFmpeg:** Required under the hood by `whisperx.load_audio()` to decode audio and video files.
+3. **NVIDIA Drivers and CUDA Toolkit** (if running with `WHISPER_DEVICE="cuda"`).
+
+### Installing FFmpeg
+* **Ubuntu / Debian:**
+  ```bash
+  sudo apt update && sudo apt install -y ffmpeg python3-venv
+  ```
+* **macOS (Homebrew):**
+  ```bash
+  brew install ffmpeg
+  ```
+* **Windows (Winget):**
+  ```powershell
+  winget install Gyan.FFmpeg
+  ```
+
+---
+
+## 2. Creating and Activating the Virtual Environment (`.venv`)
+
+Navigate to the project root directory and run the commands for your operating system:
+
+### Linux / macOS
+```bash
+# 1. Create the virtual environment inside the .venv directory
+python3 -m venv .venv
+
+# 2. Activate the virtual environment
+source .venv/bin/activate
+
+# 3. Upgrade core packaging tools
+pip install --upgrade pip setuptools wheel
+```
+
+### Windows (PowerShell)
+```powershell
+# 1. Create the virtual environment inside the .venv directory
+python -m venv .venv
+
+# 2. Activate the virtual environment
+.\.venv\Scripts\Activate.ps1
+
+# 3. Upgrade core packaging tools
+python -m pip install --upgrade pip setuptools wheel
+```
+
+> **Git Note:** Make sure to add `.venv/` to your `.gitignore` file so heavy binary dependencies are not committed to the repository.
+
+---
+
+## 3. Installing Dependencies (Recommended Order)
+
+To avoid conflicts between CPU and GPU builds of PyTorch, install **PyTorch first**, followed by `whisperx` and `pyannote.audio`.
+
+### Option A: NVIDIA GPU Support (CUDA 12.1 / 12.4 - Recommended)
+```bash
+# 1. Install PyTorch and Torchaudio with CUDA support
+pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+# 2. Install WhisperX, Pyannote.audio, and Pandas
+pip install whisperx pyannote.audio pandas
+```
+
+### Option B: CPU Only (No NVIDIA GPU)
+```bash
+# 1. Install CPU-only PyTorch and Torchaudio
+pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+
+# 2. Install WhisperX, Pyannote.audio, and Pandas
+pip install whisperx pyannote.audio pandas
+```
+*(Remember to set `export WHISPER_DEVICE="cpu"` and `export WHISPER_COMPUTE="int8"` or `"float32"` when running in CPU mode).*
+
+---
+
+## 4. Hugging Face Configuration (`HF_TOKEN`)
+
+The `pyannote/speaker-diarization-3.1` model is a gated repository on Hugging Face. To allow the script to download it:
+
+1. Create an account on [Hugging Face](https://huggingface.co/).
+2. Accept the user conditions on the following model pages:
+   * `pyannote/speaker-diarization-3.1`
+   * `pyannote/segmentation-3.0`
+3. Generate an **Access Token** with `Read` permissions under *Settings -> Access Tokens*.
+4. Export the token as an environment variable before running the script (or add it to your Node.js `.env` file):
+
+```bash
+# Linux / macOS
+export HF_TOKEN="hf_your_token_here"
+
+# Windows (PowerShell)
+$env:HF_TOKEN="hf_your_token_here"
+```
+
+---
+
+## 5. Verifying the Installation
+
+With `.venv` activated, run this quick verification command to confirm Python finds all libraries and detects your GPU:
+
+```bash
+python -c "import torch, whisperx, pyannote.audio, pandas; print('CUDA available:', torch.cuda.is_available())"
+```
+
+If everything is properly configured, you should see:
+```text
+CUDA available: True
+```
+
+---
+
+## 6. Freezing Dependencies for GitHub (`requirements.txt`)
+
+If you already have a working `.venv` on your machine and want to snapshot the exact package versions to commit to GitHub:
+
+```bash
+# With .venv activated:
+pip freeze > requirements.txt
+```
+
+Any other developer (or your future self) can then recreate the exact environment by running:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+
 ===========================================================================================
 
 
@@ -401,3 +542,153 @@ Ante cualquier validación fallida o excepción en tiempo de ejecución, el bloq
   "error": "Descripción detallada del error ocurrido."
 }
 ```
+
+
+# Guía de Configuración del Entorno Virtual (`.venv`) / Virtual Environment Setup Guide
+
+Esta guía documenta paso a paso cómo recrear el entorno virtual `.venv` e instalar todas las dependencias del sistema y de Python necesarias para ejecutar el pipeline de **WhisperX + Pyannote**.
+
+---
+
+## 1. Requisitos Previos del Sistema / System Prerequisites
+
+Antes de crear el entorno virtual en Python, asegúrate de tener instaladas las siguientes herramientas a nivel de sistema operativo:
+
+1. **Python 3.10 o 3.11** (recomendado para máxima compatibilidad entre `torch`, `whisperx` y `pyannote.audio`).
+2. **FFmpeg:** Necesario para que `whisperx.load_audio()` decodifique archivos de audio/vídeo.
+   * **Ubuntu / Debian:**
+     ```bash
+     sudo apt update && sudo apt install -y ffmpeg python3-venv
+     ```
+   * **macOS (Homebrew):**
+     ```bash
+     brew install ffmpeg
+     ```
+   * **Windows (Winget):**
+     ```powershell
+     winget install Gyan.FFmpeg
+     ```
+3. **Drivers NVIDIA + CUDA Toolkit** (solo si vas a ejecutar con `WHISPER_DEVICE=cuda`). Puedes comprobar tu versión de CUDA con:
+   ```bash
+   nvidia-smi
+   ```
+
+---
+
+## 2. Creación y Activación del Entorno Virtual (`.venv`)
+
+Sitúate en la raíz del proyecto y ejecuta los siguientes comandos:
+
+### Linux / macOS
+```bash
+# 1. Crear el entorno virtual en la carpeta .venv
+python3 -m venv .venv
+
+# 2. Activar el entorno virtual
+source .venv/bin/activate
+
+# 3. Actualizar herramientas base de empaquetado
+pip install --upgrade pip setuptools wheel
+```
+
+### Windows (PowerShell)
+```powershell
+# 1. Crear el entorno virtual en la carpeta .venv
+python -m venv .venv
+
+# 2. Activar el entorno virtual
+.\.venv\Scripts\Activate.ps1
+
+# 3. Actualizar herramientas base de empaquetado
+pip install --upgrade pip setuptools wheel
+```
+
+> **Nota:** Sabrás que el entorno está activo porque aparecerá `(.venv)` al principio de la línea de comandos de tu terminal.
+
+---
+
+## 3. Instalación de Dependencias de Python
+
+El orden de instalación es importante para evitar que `pip` instale la versión CPU de PyTorch por defecto cuando dispones de una GPU NVIDIA.
+
+### Paso 3.1: Instalar PyTorch (GPU CUDA vs. CPU)
+
+* **Opción A — Con GPU NVIDIA (Recomendado, CUDA 12.1 / 12.4):**
+  ```bash
+  pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu121
+  ```
+* **Opción B — Solo CPU (sin tarjeta gráfica NVIDIA):**
+  ```bash
+  pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+  ```
+
+### Paso 3.2: Instalar WhisperX, Pyannote y Pandas
+
+Con PyTorch ya instalado, instala el resto de librerías del script:
+
+```bash
+pip install whisperx pyannote.audio pandas
+```
+
+### Paso 3.3: Exportar dependencias fijadas (Opcional para Git)
+
+Para congelar las versiones exactas instaladas en tu máquina y subirlas al repositorio:
+
+```bash
+pip freeze > requirements.txt
+```
+
+Para reinstalar desde ese archivo en otro equipo en el futuro:
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## 4. Configuración de Hugging Face (`HF_TOKEN`)
+
+El modelo `pyannote/speaker-diarization-3.1` requiere autenticación y aceptación previa de sus condiciones de uso:
+
+1. Crea una cuenta en [Hugging Face](https://huggingface.co/).
+2. Acepta los términos de uso en las páginas de los siguientes modelos:
+   * `pyannote/speaker-diarization-3.1`
+   * `pyannote/segmentation-3.0`
+3. Genera un **Access Token** con permisos de lectura (`Read`) en **Settings > Access Tokens**.
+4. Configura la variable de entorno antes de ejecutar el script:
+   * **Linux / macOS:**
+     ```bash
+     export HF_TOKEN="hf_tu_token_aqui"
+     ```
+   * **Windows (PowerShell):**
+     ```powershell
+     $env:HF_TOKEN="hf_tu_token_aqui"
+     ```
+
+---
+
+## 5. Verificación del Entorno y `.gitignore`
+
+### 5.1. Comprobar que CUDA y las librerías funcionan
+Ejecuta este comando rápido con el entorno `.venv` activado:
+
+```bash
+python -c "import torch, whisperx, pyannote.audio, pandas; print('CUDA disponible:', torch.cuda.is_available())"
+```
+
+### 5.2. Ignorar `.venv` en Git
+Asegúrate de incluir `.venv/` en tu archivo `.gitignore` para no subir gigabytes de librerías binarias a GitHub:
+
+```gitignore
+# Entorno virtual de Python
+.venv/
+__pycache__/
+*.pyc
+.env
+```
+
+### 5.3. Ejecución desde Node.js usando `.venv`
+Si invocas este script desde Node.js, apunta directamente al binario de Python dentro de `.venv` para no depender de activar el entorno manualmente:
+
+* **Linux / macOS:** `./.venv/bin/python`
+* **Windows:** `.\.venv\Scripts\python.exe`
