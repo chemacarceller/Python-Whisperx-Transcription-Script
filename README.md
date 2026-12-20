@@ -200,7 +200,7 @@ Upon any validation failure or runtime exception, the `except Exception as e:` b
 ```
 
 
-===============================================================================================
+===========================================================================================
 
 
 # Documentación Técnica: Pipeline de Transcripción, Alineación y Diarización con WhisperX y Pyannote
